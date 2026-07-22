@@ -116,8 +116,7 @@
         <div class="owner-message reveal">
             <div class="eyebrow">{{ $ownerMessage->eyebrow }}</div>
             <h2 class="section-title">{{ $ownerMessage->title }}</h2>
-            <p class="quote">“{{ $ownerMessage->quote }}”</p>
-            <p class="section-copy">{{ $ownerMessage->description }}</p>
+            <p class="section-copy owner-main-quote">“{{ $ownerMessage->description }}”</p>
             <p class="signature">{{ $ownerMessage->owner_name }} <span>{{ $ownerMessage->owner_designation }}</span></p>
         </div>
     </div>

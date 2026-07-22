@@ -12,8 +12,7 @@ class OwnerMessageRequest extends AdminFormRequest
         return [
             'eyebrow' => ['required', 'string', 'max:80'],
             'title' => ['required', 'string', 'max:180'],
-            'quote' => ['required', 'string', 'max:1200'],
-            'description' => ['required', 'string', 'max:1000'],
+            'description' => ['required', 'string', 'max:1200'],
             'owner_name' => ['required', 'string', 'max:120'],
             'owner_designation' => ['required', 'string', 'max:160'],
             'image' => [...$this->imageRules(! OwnerMessage::query()->whereNotNull('image_path')->exists()), ImageAspect::ratio(4, 5, 'The owner portrait must have a 4:5 aspect ratio. Any pixel dimensions are accepted.')],
