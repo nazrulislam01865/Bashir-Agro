@@ -10,6 +10,8 @@
         <x-admin.input name="eyebrow" label="Eyebrow text" :value="$hero->eyebrow" required />
         <x-admin.input name="title" label="Main heading" :value="$hero->title" required full />
         <x-admin.textarea name="description" label="Description" :value="$hero->description" required full />
+        <x-admin.input name="hero_primary_button" label="Primary button label" :value="$sectionSettings['hero_primary_button'] ?? 'Explore Our Farm'" required />
+        <x-admin.input name="hero_secondary_button" label="Secondary button label" :value="$sectionSettings['hero_secondary_button'] ?? 'Talk to Us'" required />
     </div>
     <div class="form-actions"><button class="button primary" type="submit"><x-admin.icon name="check" :size="17" /> Save hero content</button></div>
 </div></form>

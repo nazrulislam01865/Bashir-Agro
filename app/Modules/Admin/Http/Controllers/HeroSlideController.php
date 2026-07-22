@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Admin\Http\Requests\HeroSlideRequest;
 use App\Modules\Website\Models\HeroSection;
 use App\Modules\Website\Models\HeroSlide;
+use App\Modules\Website\Models\SiteSetting;
 use App\Support\HandlesImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -17,6 +18,9 @@ class HeroSlideController extends Controller
         return view('admin.hero-slides.index', [
             'hero' => HeroSection::query()->firstOrNew(),
             'items' => HeroSlide::query()->orderBy('id')->get(),
+            'sectionSettings' => SiteSetting::query()
+                ->whereIn('key', ['hero_primary_button', 'hero_secondary_button'])
+                ->pluck('value', 'key'),
         ]);
     }
 

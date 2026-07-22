@@ -6,7 +6,7 @@
 <div class="panel form-panel-narrow">
     <x-admin.panel-header title="Gallery image details" description="Use an original, clear farm image whenever possible." icon="gallery" />
     <div class="form-grid">
-        <x-admin.image-field :current="$item->image_url" :required="blank($item->image_path)" />
+        <x-admin.image-field :current="$item->image_url" :required="blank($item->image_path)" :ratio-width="3" :ratio-height="2" ratio-message="The gallery image must have a 3:2 aspect ratio." help="JPG, PNG or WebP. The image must have a 3:2 aspect ratio; any pixel dimensions are accepted. Maximum 5 MB." />
         <x-admin.input name="image_alt" label="Image alt text" :value="$item->image_alt" required full help="Briefly describe the image for screen readers." />
         <div class="field full toggle-field"><x-admin.toggle :checked="$item->exists ? $item->is_active : true" description="Visible in the homepage gallery" /></div>
     </div>

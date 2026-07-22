@@ -317,7 +317,9 @@ body.login-body{font-family:Manrope,Arial,sans-serif;background:#edf3ee;color:va
 .eyebrow{font-size:.58rem;color:var(--admin-green-600);text-transform:uppercase;letter-spacing:.16em;font-weight:800}
 .login-card h2{font-family:'Playfair Display',Georgia,serif;font-size:2.35rem;line-height:1.05;letter-spacing:-.02em;margin:8px 0 8px;color:#123b2a}
 .login-card-heading p{color:var(--admin-muted);font-size:.71rem;line-height:1.55;margin:0}
-.login-error{display:flex;align-items:flex-start;gap:9px;background:#fff2f2;border:1px solid #f1d5d5;border-radius:12px;color:#9e3838;padding:11px 12px;margin-bottom:17px;font-size:.66rem;line-height:1.45}
+.login-error,.login-status{display:flex;align-items:flex-start;gap:9px;border:1px solid;border-radius:12px;padding:11px 12px;margin-bottom:17px;font-size:.66rem;line-height:1.45}
+.login-error{background:#fff2f2;border-color:#f1d5d5;color:#9e3838}
+.login-status{background:#f0faf3;border-color:#cce8d3;color:#235d39}
 .login-field{display:grid;gap:7px;margin-bottom:16px}
 .login-field>label,.login-label-row label{font-size:.69rem;font-weight:800;color:#29483c}
 .login-input-wrap{position:relative;display:flex;align-items:center;color:#8b9d94}
@@ -364,9 +366,6 @@ body.login-body{font-family:Manrope,Arial,sans-serif;background:#edf3ee;color:va
     .login-page{grid-template-columns:1fr}
     .login-visual{display:none}
     .login-card-wrap{min-height:100vh;padding:35px 22px}
-    .login-mobile-brand{display:flex;align-items:center;gap:11px;width:min(460px,100%);margin-bottom:20px}
-    .login-mobile-brand strong{font-size:.86rem;color:var(--admin-green-900)}
-    .login-mobile-brand small{font-size:.6rem;color:var(--admin-muted);margin-top:4px}
 }
 
 @media(max-width:760px){

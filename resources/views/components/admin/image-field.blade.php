@@ -10,6 +10,10 @@
     'allowedTypes' => 'image/jpeg,image/png,image/webp',
     'allowedExtensions' => 'jpg,jpeg,png,webp',
     'typeMessage' => 'Please select a JPG, JPEG, PNG or WebP image.',
+    'ratioWidth' => null,
+    'ratioHeight' => null,
+    'orientation' => null,
+    'ratioMessage' => 'The selected image has the wrong aspect ratio.',
 ])
 <div class="field {{ $full ? 'full' : '' }} image-field {{ $errors->has($name) ? 'has-error' : '' }}" data-image-field>
     <label for="{{ $name }}"><span>{{ $label }}</span>@if($required)<em>Required</em>@endif</label>
@@ -25,6 +29,10 @@
             data-allowed-types="{{ $allowedTypes }}"
             data-allowed-extensions="{{ $allowedExtensions }}"
             data-type-message="{{ $typeMessage }}"
+            data-ratio-width="{{ $ratioWidth }}"
+            data-ratio-height="{{ $ratioHeight }}"
+            data-orientation="{{ $orientation }}"
+            data-ratio-message="{{ $ratioMessage }}"
         >
         <span class="image-dropzone-icon"><x-admin.icon name="image" :size="26" /></span>
         <span class="image-dropzone-copy"><strong>Choose an image</strong><small>or drag and drop it here</small></span>

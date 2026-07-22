@@ -6,7 +6,7 @@
 <div class="panel form-panel-narrow">
     <x-admin.panel-header title="Statistic details" description="Upload a clear image and keep the number and label easy to scan." icon="stats" />
     <div class="form-grid">
-        <x-admin.image-field :current="$item->image_url" :required="blank($item->image_path)" label="Statistic image" :max-kb="3072" help="PNG, JPG or WebP. A square transparent image works best. Maximum 3 MB." />
+        <x-admin.image-field :current="$item->image_url" :required="blank($item->image_path)" label="Statistic image" :max-kb="3072" :ratio-width="1" :ratio-height="1" ratio-message="The statistic image must be square (1:1)." help="PNG, JPG or WebP. The image must be square (1:1); any pixel dimensions are accepted. Maximum 3 MB." />
         <x-admin.input name="value" label="Counter value" type="number" min="0" :value="$item->value ?? 0" required />
         <x-admin.input name="suffix" label="Suffix" :value="$item->suffix" help="Optional. Example: %" />
         <x-admin.input name="label" label="Label" :value="$item->label" required full />

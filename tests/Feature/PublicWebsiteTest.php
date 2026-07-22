@@ -19,6 +19,9 @@ class PublicWebsiteTest extends TestCase
             ->assertSee('Four areas. One connected farm.')
             ->assertSee('Mission')
             ->assertSee("Owner's message")
-            ->assertSee('Let’s grow something good.');
+            ->assertSee('Let’s grow something good.')
+            ->assertSee('hero-content reveal visible', false)
+            ->assertSee('Website designed and developed by')
+            ->assertSee('https://itqanconsulting.com/', false);
     }
 }

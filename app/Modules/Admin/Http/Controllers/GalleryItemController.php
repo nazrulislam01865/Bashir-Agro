@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Admin\Http\Requests\GalleryItemRequest;
 use App\Modules\Website\Models\GalleryItem;
+use App\Modules\Website\Models\SiteSetting;
 use App\Support\HandlesImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -13,7 +14,12 @@ class GalleryItemController extends Controller
 {
     public function index(): View
     {
-        return view('admin.gallery.index', ['items' => GalleryItem::query()->orderBy('id')->get()]);
+        return view('admin.gallery.index', [
+            'items' => GalleryItem::query()->orderBy('id')->get(),
+            'sectionSettings' => SiteSetting::query()
+                ->whereIn('key', ['gallery_eyebrow', 'gallery_title', 'gallery_description'])
+                ->pluck('value', 'key'),
+        ]);
     }
 
     public function create(): View

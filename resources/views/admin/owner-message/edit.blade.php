@@ -12,7 +12,7 @@
         <x-admin.textarea name="description" label="Supporting paragraph" :value="$item->description" required full />
         <x-admin.input name="owner_name" label="Owner name" :value="$item->owner_name" required />
         <x-admin.input name="owner_designation" label="Designation" :value="$item->owner_designation" required />
-        <x-admin.image-field :current="$item->image_url" :required="!$item->image_path" label="Owner portrait" />
+        <x-admin.image-field :current="$item->image_url" :required="!$item->image_path" label="Owner portrait" :ratio-width="4" :ratio-height="5" ratio-message="The owner portrait must have a 4:5 aspect ratio." help="JPG, PNG or WebP. The portrait must have a 4:5 aspect ratio; any pixel dimensions are accepted. Maximum 5 MB." />
         <x-admin.input name="image_alt" label="Image alt text" :value="$item->image_alt" required help="Describe the portrait for accessibility." />
     </div>
     <div class="form-actions"><button class="button primary" type="submit"><x-admin.icon name="check" :size="17" /> Save owner's message</button></div>

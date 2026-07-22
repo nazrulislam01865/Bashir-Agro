@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Admin\Http\Requests\DirectionCardRequest;
 use App\Modules\Website\Models\DirectionCard;
+use App\Modules\Website\Models\SiteSetting;
 use App\Support\HandlesImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -13,7 +14,12 @@ class DirectionCardController extends Controller
 {
     public function index(): View
     {
-        return view('admin.direction-cards.index', ['items' => DirectionCard::query()->orderBy('id')->get()]);
+        return view('admin.direction-cards.index', [
+            'items' => DirectionCard::query()->orderBy('id')->get(),
+            'sectionSettings' => SiteSetting::query()
+                ->whereIn('key', ['direction_eyebrow', 'direction_title'])
+                ->pluck('value', 'key'),
+        ]);
     }
 
     public function create(): View

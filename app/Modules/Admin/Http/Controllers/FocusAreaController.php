@@ -5,6 +5,7 @@ namespace App\Modules\Admin\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Admin\Http\Requests\FocusAreaRequest;
 use App\Modules\Website\Models\FocusArea;
+use App\Modules\Website\Models\SiteSetting;
 use App\Support\HandlesImages;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -13,7 +14,12 @@ class FocusAreaController extends Controller
 {
     public function index(): View
     {
-        return view('admin.focus-areas.index', ['items' => FocusArea::query()->orderBy('id')->get()]);
+        return view('admin.focus-areas.index', [
+            'items' => FocusArea::query()->orderBy('id')->get(),
+            'sectionSettings' => SiteSetting::query()
+                ->whereIn('key', ['focus_eyebrow', 'focus_title', 'focus_description'])
+                ->pluck('value', 'key'),
+        ]);
     }
 
     public function create(): View

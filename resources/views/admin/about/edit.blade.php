@@ -10,7 +10,7 @@
         <x-admin.input name="title" label="Section heading" :value="$item->title" required full />
         <x-admin.textarea name="description_primary" label="First paragraph" :value="$item->description_primary" required full />
         <x-admin.textarea name="description_secondary" label="Second paragraph" :value="$item->description_secondary" full />
-        <x-admin.image-field :current="$item->image_url" />
+        <x-admin.image-field :current="$item->image_url" :ratio-width="3" :ratio-height="2" ratio-message="The About image must have a 3:2 aspect ratio." help="JPG, PNG or WebP. The image must have a 3:2 aspect ratio; any pixel dimensions are accepted. Maximum 5 MB." />
         <x-admin.input name="image_alt" label="Image alt text" :value="$item->image_alt" required help="Describe the image for accessibility." />
         <x-admin.input name="badge_title" label="Image badge title" :value="$item->badge_title" required />
         <x-admin.textarea name="badge_text" label="Image badge text" :value="$item->badge_text" required />

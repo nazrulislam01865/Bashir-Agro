@@ -3,6 +3,17 @@
 return [
     /*
     |--------------------------------------------------------------------------
+    | Administrator idle session timeout
+    |--------------------------------------------------------------------------
+    |
+    | An authenticated administrator is signed out after this many minutes
+    | without keyboard, mouse, touch, scroll, or admin-page activity.
+    |
+    */
+    'session_timeout_minutes' => (int) env('ADMIN_SESSION_TIMEOUT', 30),
+
+    /*
+    |--------------------------------------------------------------------------
     | Seeded administrator account
     |--------------------------------------------------------------------------
     |

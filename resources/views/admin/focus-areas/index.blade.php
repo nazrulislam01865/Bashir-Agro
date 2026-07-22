@@ -2,6 +2,17 @@
 @section('title','Focus Areas')
 @section('content')
 <x-admin.page-header title="Focus Areas" description="Manage the activity cards shown in the exact public template layout."><x-slot:actions><a class="button primary" href="{{ route('admin.focus-areas.create') }}"><x-admin.icon name="plus" :size="17" /> Add focus area</a></x-slot:actions></x-admin.page-header>
+<form method="POST" action="{{ route('admin.section-settings.update', 'focus') }}">@csrf @method('PUT')
+<div class="panel">
+    <x-admin.panel-header title="Section heading" description="Manage the eyebrow, heading and description displayed above the focus-area cards." icon="edit" />
+    <div class="form-grid">
+        <x-admin.input name="focus_eyebrow" label="Eyebrow text" :value="$sectionSettings['focus_eyebrow'] ?? ''" required />
+        <x-admin.input name="focus_title" label="Main heading" :value="$sectionSettings['focus_title'] ?? ''" required full />
+        <x-admin.textarea name="focus_description" label="Description" :value="$sectionSettings['focus_description'] ?? ''" required full />
+    </div>
+    <div class="form-actions"><button class="button primary" type="submit"><x-admin.icon name="check" :size="17" /> Save section heading</button></div>
+</div>
+</form>
 <div class="panel">
 <x-admin.panel-header title="Farm activity cards" description="Keep titles concise so every card remains visually balanced." icon="focus"><x-slot:actions><span class="section-count">{{ $items->count() }} areas</span></x-slot:actions></x-admin.panel-header>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Image</th><th>Area</th><th>Tagline</th><th>Status</th><th class="actions-column">Actions</th></tr></thead><tbody>

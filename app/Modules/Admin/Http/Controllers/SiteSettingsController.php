@@ -18,6 +18,19 @@ class SiteSettingsController extends Controller
             'groups' => SiteSetting::query()
                 ->where('input_type', '!=', 'image')
                 ->where('key', '!=', 'logo_icon')
+                ->whereNotIn('key', [
+                    'footer_note',
+                    'hero_primary_button',
+                    'hero_secondary_button',
+                    'focus_eyebrow',
+                    'focus_title',
+                    'focus_description',
+                    'direction_eyebrow',
+                    'direction_title',
+                    'gallery_eyebrow',
+                    'gallery_title',
+                    'gallery_description',
+                ])
                 ->orderBy('sort_order')
                 ->get()
                 ->groupBy('group_name'),

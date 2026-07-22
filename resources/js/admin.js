@@ -125,8 +125,40 @@ document.querySelectorAll('[data-image-field]').forEach((field) => {
         .split(',')
         .map((extension) => extension.trim().toLowerCase())
         .filter(Boolean);
+    const ratioWidth = Number(input?.dataset.ratioWidth || 0);
+    const ratioHeight = Number(input?.dataset.ratioHeight || 0);
+    const orientation = input?.dataset.orientation || '';
 
-    const showFile = (file) => {
+    const hasShapeRequirement = (ratioWidth > 0 && ratioHeight > 0) || orientation === 'landscape';
+
+    const validateImageShape = (file) => new Promise((resolve) => {
+        if (!hasShapeRequirement) {
+            resolve(true);
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(file);
+        const image = new Image();
+
+        image.addEventListener('load', () => {
+            URL.revokeObjectURL(objectUrl);
+            const ratioMatches = ratioWidth > 0 && ratioHeight > 0
+                ? image.naturalWidth * ratioHeight === image.naturalHeight * ratioWidth
+                : true;
+            const orientationMatches = orientation === 'landscape'
+                ? image.naturalWidth > image.naturalHeight
+                : true;
+            resolve(ratioMatches && orientationMatches);
+        });
+        image.addEventListener('error', () => {
+            URL.revokeObjectURL(objectUrl);
+            // Some browsers cannot preview ICO files. The server still validates them safely.
+            resolve(true);
+        });
+        image.src = objectUrl;
+    });
+
+    const showFile = async (file) => {
         if (!file) return;
         const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
         const typeAllowed = file.type ? allowedTypes.includes(file.type) : false;
@@ -140,6 +172,12 @@ document.querySelectorAll('[data-image-field]').forEach((field) => {
         const maxKb = Number(input?.dataset.maxKb || 5120);
         if (file.size > maxKb * 1024) {
             window.alert(`The selected image is larger than ${(maxKb / 1024).toFixed(maxKb % 1024 === 0 ? 0 : 1)} MB.`);
+            if (input) input.value = '';
+            return;
+        }
+
+        if (!await validateImageShape(file)) {
+            window.alert(input?.dataset.ratioMessage || 'The selected image has the wrong aspect ratio.');
             if (input) input.value = '';
             return;
         }
@@ -199,3 +237,147 @@ passwordInput?.addEventListener('keyup', (event) => {
     capsLockHint?.classList.toggle('show', event.getModifierState?.('CapsLock') === true);
 });
 passwordInput?.addEventListener('blur', () => capsLockHint?.classList.remove('show'));
+
+const loginPage = document.querySelector('[data-login-page]');
+
+if (loginPage) {
+    window.addEventListener('pageshow', (event) => {
+        // A cached login page can appear after a successful sign-in when the
+        // browser Back button is used. Reload it so the server can redirect an
+        // already-authenticated administrator to the dashboard.
+        if (event.persisted) window.location.reload();
+    });
+}
+
+const idleSessionRoot = document.querySelector('[data-admin-idle-timeout]');
+
+if (idleSessionRoot) {
+    const timeoutSeconds = Number(idleSessionRoot.dataset.adminIdleTimeout || 1800);
+    const timeoutMs = Math.max(60, timeoutSeconds) * 1000;
+    const heartbeatUrl = idleSessionRoot.dataset.adminHeartbeatUrl;
+    const expiredUrl = idleSessionRoot.dataset.adminSessionExpiredUrl;
+    const userId = idleSessionRoot.dataset.adminUserId || 'admin';
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const storageKey = `bashir-agro-admin-last-activity:${userId}`;
+    const heartbeatIntervalMs = 60 * 1000;
+
+    let lastActivityWrite = 0;
+    let lastHeartbeat = Date.now();
+    let heartbeatPending = false;
+    let sessionExpired = false;
+
+    const readLastActivity = () => {
+        try {
+            return Number(window.localStorage.getItem(storageKey) || 0);
+        } catch (_) {
+            return 0;
+        }
+    };
+
+    const writeLastActivity = (timestamp) => {
+        try {
+            window.localStorage.setItem(storageKey, String(timestamp));
+        } catch (_) {
+            // Session timeout still works in browsers where localStorage is disabled.
+        }
+    };
+
+    const expireSession = async () => {
+        if (sessionExpired) return;
+        sessionExpired = true;
+        try {
+            window.localStorage.removeItem(storageKey);
+        } catch (_) {
+            // Ignore storage errors and continue to the server-side logout route.
+        }
+
+        try {
+            const response = await window.fetch(expiredUrl || '/admin/session-expired', {
+                method: 'POST',
+                credentials: 'same-origin',
+                keepalive: true,
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+            const payload = response.ok ? await response.json() : null;
+            window.location.replace(payload?.redirect || '/admin/login?timeout=1');
+        } catch (_) {
+            window.location.replace('/admin/login?timeout=1');
+        }
+    };
+
+    const sendHeartbeat = async () => {
+        if (!heartbeatUrl || heartbeatPending || sessionExpired) return;
+
+        heartbeatPending = true;
+        try {
+            const response = await window.fetch(heartbeatUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            });
+
+            if (!response.ok) {
+                expireSession();
+                return;
+            }
+
+            lastHeartbeat = Date.now();
+        } catch (_) {
+            // A temporary connection issue must not destroy an otherwise valid
+            // session. The next interaction will retry the heartbeat.
+        } finally {
+            heartbeatPending = false;
+        }
+    };
+
+    const checkIdleTime = () => {
+        const lastActivity = readLastActivity() || lastActivityWrite;
+        if (lastActivity > 0 && Date.now() - lastActivity >= timeoutMs) {
+            expireSession();
+            return true;
+        }
+        return false;
+    };
+
+    const markActivity = () => {
+        if (sessionExpired || checkIdleTime()) return;
+
+        const now = Date.now();
+        // Mousemove and scroll can fire many times per second. One write per
+        // second is enough to maintain an accurate inactivity timer.
+        if (now - lastActivityWrite >= 1000) {
+            lastActivityWrite = now;
+            writeLastActivity(now);
+        }
+
+        if (now - lastHeartbeat >= heartbeatIntervalMs) {
+            void sendHeartbeat();
+        }
+    };
+
+    const now = Date.now();
+    lastActivityWrite = now;
+    writeLastActivity(now);
+
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'pointerdown'].forEach((eventName) => {
+        window.addEventListener(eventName, markActivity, { passive: true });
+    });
+
+    window.addEventListener('focus', () => {
+        if (!checkIdleTime()) markActivity();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && !checkIdleTime()) markActivity();
+    });
+
+    window.setInterval(checkIdleTime, 1000);
+}

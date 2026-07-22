@@ -2,6 +2,16 @@
 @section('title','Mission, Vision & Values')
 @section('content')
 <x-admin.page-header title="Mission, Vision & Values" description="Manage the direction cards while preserving their existing public design."><x-slot:actions><a class="button primary" href="{{ route('admin.direction-cards.create') }}"><x-admin.icon name="plus" :size="17" /> Add card</a></x-slot:actions></x-admin.page-header>
+<form method="POST" action="{{ route('admin.section-settings.update', 'direction') }}">@csrf @method('PUT')
+<div class="panel">
+    <x-admin.panel-header title="Section heading" description="Manage the eyebrow and heading displayed above the Mission, Vision and Values cards." icon="edit" />
+    <div class="form-grid">
+        <x-admin.input name="direction_eyebrow" label="Eyebrow text" :value="$sectionSettings['direction_eyebrow'] ?? ''" required />
+        <x-admin.input name="direction_title" label="Main heading" :value="$sectionSettings['direction_title'] ?? ''" required full />
+    </div>
+    <div class="form-actions"><button class="button primary" type="submit"><x-admin.icon name="check" :size="17" /> Save section heading</button></div>
+</div>
+</form>
 <div class="panel">
 <x-admin.panel-header title="Direction cards" description="One record is normally used for Mission, Vision and Values." icon="direction"><x-slot:actions><span class="section-count">{{ $items->count() }} cards</span></x-slot:actions></x-admin.panel-header>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Number</th><th>Image</th><th>Title</th><th>Status</th><th class="actions-column">Actions</th></tr></thead><tbody>

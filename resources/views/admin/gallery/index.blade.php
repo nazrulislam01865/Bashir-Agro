@@ -2,6 +2,17 @@
 @section('title','Gallery')
 @section('content')
 <x-admin.page-header title="Farm Gallery" description="Upload and manage the images used by the homepage lightbox gallery."><x-slot:actions><a class="button primary" href="{{ route('admin.gallery-items.create') }}"><x-admin.icon name="plus" :size="17" /> Add image</a></x-slot:actions></x-admin.page-header>
+<form method="POST" action="{{ route('admin.section-settings.update', 'gallery') }}">@csrf @method('PUT')
+<div class="panel">
+    <x-admin.panel-header title="Section heading" description="Manage the eyebrow, heading and description displayed above the gallery images." icon="edit" />
+    <div class="form-grid">
+        <x-admin.input name="gallery_eyebrow" label="Eyebrow text" :value="$sectionSettings['gallery_eyebrow'] ?? ''" required />
+        <x-admin.input name="gallery_title" label="Main heading" :value="$sectionSettings['gallery_title'] ?? ''" required full />
+        <x-admin.textarea name="gallery_description" label="Description" :value="$sectionSettings['gallery_description'] ?? ''" required full />
+    </div>
+    <div class="form-actions"><button class="button primary" type="submit"><x-admin.icon name="check" :size="17" /> Save section heading</button></div>
+</div>
+</form>
 <div class="panel">
 <x-admin.panel-header title="Gallery images" description="Use clear alt text to keep the public website accessible." icon="gallery"><x-slot:actions><span class="section-count">{{ $items->count() }} images</span></x-slot:actions></x-admin.panel-header>
 <div class="table-wrap"><table class="data-table"><thead><tr><th>Image</th><th>Alt text</th><th>Status</th><th class="actions-column">Actions</th></tr></thead><tbody>

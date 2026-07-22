@@ -34,7 +34,7 @@
         @endforeach
     </div>
     <div class="float-decor"></div>
-    <div class="container hero-content reveal">
+    <div class="container hero-content reveal visible">
         <div class="eyebrow" style="color:#c6ef9d">{{ $heroSection?->eyebrow }}</div>
         <h1>{{ $heroSection?->title }}</h1>
         <p>{{ $heroSection?->description }}</p>
@@ -152,7 +152,9 @@
             </div>
             @if($contact->note)<p class="note">{{ $contact->note }}</p>@endif
         </div>
-        <iframe class="map reveal" title="Bashir Agro location map" loading="lazy" allowfullscreen src="{{ $contact->map_embed_url }}"></iframe>
+        <div class="map-frame reveal">
+            <iframe class="map" title="Bashir Agro location map" loading="lazy" allowfullscreen src="{{ $contact->map_display_url }}" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
     </div>
 </section>
 @endif
@@ -176,9 +178,17 @@
             <div><div class="footer-title">Quick links</div><div class="footer-links">@foreach($navigationItems as $menuItem)<a href="{{ $menuItem->url }}">{{ $menuItem->label }}</a>@endforeach</div></div>
             <div><div class="footer-title">Contact</div><div class="footer-links"><a href="tel:{{ preg_replace('/\s+/', '', $contact?->phone_primary ?? '') }}">{{ $contact?->phone_primary }}</a><a href="mailto:{{ $contact?->email }}">{{ $contact?->email }}</a><span>{{ $contact?->address }}</span></div></div>
         </div>
-        <div class="footer-bottom"><span>© <span id="year"></span> {{ $settings['copyright_text'] ?? 'Bashir Agro. All rights reserved.' }}</span><span>{{ $settings['footer_note'] ?? '' }}</span></div>
+        <div class="footer-bottom" aria-label="Copyright and development credit">
+            <p class="footer-legal-line">© <span id="year"></span> {{ $settings['copyright_text'] ?? (($settings['brand_name'] ?? 'Bashir Agro').'. All rights reserved.') }} Website designed and developed by <a class="footer-credit-link" href="https://itqanconsulting.com/" target="_blank" rel="noopener noreferrer">ITQAN Consulting</a>.</p>
+        </div>
     </div>
 </footer>
+
+<button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" title="Back to top">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 19V5M6.5 10.5 12 5l5.5 5.5" />
+    </svg>
+</button>
 
 <div class="lightbox" id="lightbox"><button aria-label="Close image">×</button><img src="" alt="Expanded gallery view"></div>
 </body>

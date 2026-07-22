@@ -3,6 +3,7 @@
 namespace App\Modules\Admin\Http\Requests;
 
 use App\Modules\Website\Models\AboutSection;
+use App\Rules\ImageAspect;
 
 class AboutSectionRequest extends AdminFormRequest
 {
@@ -13,7 +14,7 @@ class AboutSectionRequest extends AdminFormRequest
             'title' => ['required', 'string', 'max:160'],
             'description_primary' => ['required', 'string', 'max:1200'],
             'description_secondary' => ['nullable', 'string', 'max:1200'],
-            'image' => [...$this->imageRules(! AboutSection::query()->whereNotNull('image_path')->exists()), 'dimensions:min_width=700,min_height=450,max_width=6000,max_height=5000'],
+            'image' => [...$this->imageRules(! AboutSection::query()->whereNotNull('image_path')->exists()), ImageAspect::ratio(3, 2, 'The About image must have a 3:2 aspect ratio. Any pixel dimensions are accepted.')],
             'image_alt' => ['required', 'string', 'max:160'],
             'badge_title' => ['required', 'string', 'max:80'],
             'badge_text' => ['required', 'string', 'max:240'],

@@ -2,6 +2,8 @@
 
 namespace App\Modules\Admin\Http\Requests;
 
+use App\Rules\ImageAspect;
+
 class HeroSlideRequest extends AdminFormRequest
 {
     public function rules(): array
@@ -10,7 +12,7 @@ class HeroSlideRequest extends AdminFormRequest
         $imageRequired = $this->isMethod('post') || blank($item?->image_path);
 
         return [
-            'image' => [...$this->imageRules($imageRequired), 'dimensions:min_width=1200,min_height=600,max_width=6000,max_height=4000'],
+            'image' => [...$this->imageRules($imageRequired), ImageAspect::ratio(16, 9, 'The background image must have a 16:9 aspect ratio. Any pixel dimensions are accepted.')],
             'image_alt' => ['required', 'string', 'max:160'],
             'is_active' => ['nullable', 'boolean'],
         ];

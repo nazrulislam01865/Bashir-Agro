@@ -2,6 +2,8 @@
 
 namespace App\Modules\Admin\Http\Requests;
 
+use App\Rules\ImageAspect;
+
 class FocusAreaRequest extends AdminFormRequest
 {
     public function rules(): array
@@ -13,7 +15,7 @@ class FocusAreaRequest extends AdminFormRequest
             'title' => ['required', 'string', 'max:100'],
             'description' => ['required', 'string', 'max:700'],
             'tagline' => ['required', 'string', 'max:60'],
-            'image' => [...$this->imageRules($imageRequired), 'dimensions:min_width=700,min_height=450,max_width=6000,max_height=5000'],
+            'image' => [...$this->imageRules($imageRequired), ImageAspect::ratio(16, 9, 'The image must have a 16:9 aspect ratio. Any pixel dimensions are accepted.')],
             'image_alt' => ['required', 'string', 'max:160'],
             'is_active' => ['nullable', 'boolean'],
         ];

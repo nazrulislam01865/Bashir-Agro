@@ -11,6 +11,7 @@ use App\Modules\Admin\Http\Controllers\HeroSectionController;
 use App\Modules\Admin\Http\Controllers\HeroSlideController;
 use App\Modules\Admin\Http\Controllers\OwnerMessageController;
 use App\Modules\Admin\Http\Controllers\NavigationItemController;
+use App\Modules\Admin\Http\Controllers\SectionSettingsController;
 use App\Modules\Admin\Http\Controllers\SiteSettingsController;
 use App\Modules\Admin\Http\Controllers\StatisticController;
 use App\Modules\Auth\Http\Controllers\AuthenticatedSessionController;
@@ -22,16 +23,16 @@ Route::get('/', HomeController::class)->name('home');
 // Keep old/default login links working while the canonical admin login URL remains /admin/login.
 Route::redirect('/login', '/admin/login')->name('legacy.login');
 
-Route::middleware('guest')->group(function (): void {
-    Route::get('/admin/login', [AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
-});
+Route::get('/admin/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+Route::post('/admin/login', [AuthenticatedSessionController::class, 'store'])->name('login.store');
+Route::post('/admin/session-expired', [AuthenticatedSessionController::class, 'expired'])->name('session.expired');
 
 Route::post('/admin/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function (): void {
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', 'admin.idle'])->group(function (): void {
+    Route::post('/session/heartbeat', [AuthenticatedSessionController::class, 'heartbeat'])->name('session.heartbeat');
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::post('/navigation-items/{navigation_item}/move', [NavigationItemController::class, 'move'])->name('navigation-items.move');
@@ -39,6 +40,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     Route::get('/site-settings', [SiteSettingsController::class, 'edit'])->name('settings.edit');
     Route::put('/site-settings', [SiteSettingsController::class, 'update'])->name('settings.update');
+    Route::put('/section-settings/{section}', [SectionSettingsController::class, 'update'])
+        ->whereIn('section', ['focus', 'direction', 'gallery'])
+        ->name('section-settings.update');
 
     Route::put('/hero-content', [HeroSectionController::class, 'update'])->name('hero-content.update');
     Route::resource('hero-slides', HeroSlideController::class)->except('show');

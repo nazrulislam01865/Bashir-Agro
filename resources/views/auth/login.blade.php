@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#103c2b">
+    <meta name="robots" content="noindex,nofollow">
+    <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
     <title>Admin Login | {{ $sharedBrandName }}</title>
     <x-favicon />
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
-<body class="login-body">
+<body class="login-body" data-login-page>
 <div class="login-page">
     <section class="login-visual">
         <div class="login-visual-overlay"></div>
@@ -30,7 +32,6 @@
     </section>
 
     <section class="login-card-wrap">
-        <div class="login-mobile-brand logo-only"><img src="{{ $sharedLogoUrl }}" alt="{{ $sharedLogoAlt }}"></div>
         <form class="login-card" method="POST" action="{{ route('login.store') }}">
             @csrf
             <div class="login-card-heading">
@@ -40,7 +41,14 @@
                 <p>Enter your administrator credentials to continue.</p>
             </div>
 
-            @if($errors->any())<div class="login-error"><x-admin.icon name="warning" :size="18" /><span>{{ $errors->first() }}</span></div>@endif
+            @php
+                $displayLoginError = $loginError ?? session('error') ?? ($errors->any() ? $errors->first() : null);
+            @endphp
+            @if($displayLoginError)
+                <div class="login-error" role="alert"><x-admin.icon name="warning" :size="18" /><span>{{ $displayLoginError }}</span></div>
+            @elseif(session('status'))
+                <div class="login-status" role="status"><x-admin.icon name="check" :size="18" /><span>{{ session('status') }}</span></div>
+            @endif
 
             <div class="login-field {{ $errors->has('login') ? 'has-error' : '' }}">
                 <label for="login">Username or email</label>

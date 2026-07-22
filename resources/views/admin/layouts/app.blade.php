@@ -4,11 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#103c2b">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin') | {{ $sharedBrandName }}</title>
     <x-favicon />
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
-<body class="admin-body">
+<body
+    class="admin-body"
+    data-admin-idle-timeout="{{ max(1, (int) config('admin.session_timeout_minutes', 30)) * 60 }}"
+    data-admin-heartbeat-url="{{ route('admin.session.heartbeat') }}"
+    data-admin-session-expired-url="{{ route('session.expired') }}"
+    data-admin-user-id="{{ auth()->id() }}"
+>
 <div class="admin-shell">
     <aside class="admin-sidebar" data-sidebar>
         <div class="sidebar-glow sidebar-glow-one"></div>
@@ -30,7 +37,7 @@
             <div class="nav-section">Overview</div>
             <nav class="admin-nav" aria-label="Overview navigation">
                 <x-admin.nav-link route="admin.dashboard" patterns="admin.dashboard" icon="dashboard" label="Dashboard" description="Website overview" />
-                <x-admin.nav-link route="admin.settings.edit" patterns="admin.settings.*" icon="settings" label="Site & Footer" description="Logo and shared labels" />
+                <x-admin.nav-link route="admin.settings.edit" patterns="admin.settings.*" icon="settings" label="Site & Footer" description="Branding, SEO and footer" />
                 <x-admin.nav-link route="admin.navigation-items.index" patterns="admin.navigation-items.*" icon="menu" label="Navigation Menu" description="Header and footer links" />
             </nav>
 
@@ -88,6 +95,9 @@
         <div class="admin-content">
             @if(session('success'))
                 <div class="alert alert-success" data-alert><span class="alert-icon"><x-admin.icon name="check" :size="19" /></span><div><strong>Changes saved</strong><p>{{ session('success') }}</p></div><button type="button" data-alert-close aria-label="Dismiss message"><x-admin.icon name="close" :size="17" /></button></div>
+            @endif
+            @if(session('status'))
+                <div class="alert alert-success" data-alert><span class="alert-icon"><x-admin.icon name="check" :size="19" /></span><div><strong>Signed in</strong><p>{{ session('status') }}</p></div><button type="button" data-alert-close aria-label="Dismiss message"><x-admin.icon name="close" :size="17" /></button></div>
             @endif
             @if($errors->any())
                 <div class="alert alert-error" data-alert><span class="alert-icon"><x-admin.icon name="warning" :size="19" /></span><div><strong>Please review the form</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div><button type="button" data-alert-close aria-label="Dismiss message"><x-admin.icon name="close" :size="17" /></button></div>

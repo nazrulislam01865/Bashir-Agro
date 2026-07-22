@@ -47,7 +47,6 @@ class DatabaseSeeder extends Seeder
                 ['key'=>'gallery_description','label'=>'Gallery description','group_name'=>'Gallery','value'=>'Sample farming photos are arranged in a clean, equal-sized gallery. Replace them with original Bashir Agro photos before launch.','input_type'=>'textarea','sort_order'=>42],
                 ['key'=>'footer_summary','label'=>'Footer summary','group_name'=>'Footer','value'=>'Local roots. Responsible farming. A clear ambition to serve Bangladesh and go beyond.','input_type'=>'textarea','sort_order'=>50],
                 ['key'=>'copyright_text','label'=>'Copyright text','group_name'=>'Footer','value'=>'Bashir Agro. All rights reserved.','input_type'=>'text','sort_order'=>51],
-                ['key'=>'footer_note','label'=>'Footer note','group_name'=>'Footer','value'=>'Sample photography: Unsplash. Replace with original Bashir Agro photos before launch.','input_type'=>'textarea','sort_order'=>52],
             ];
             foreach ($settings as $setting) SiteSetting::query()->updateOrCreate(['key'=>$setting['key']],$setting);
 

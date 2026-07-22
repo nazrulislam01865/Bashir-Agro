@@ -3,15 +3,49 @@
 namespace App\Modules\Admin\Http\Requests;
 
 use App\Modules\Website\Models\ContactSection;
+use App\Rules\ImageAspect;
+use App\Support\GoogleMapsEmbed;
+use Illuminate\Validation\Validator;
+use InvalidArgumentException;
 
 class ContactSectionRequest extends AdminFormRequest
 {
+    private ?string $mapUrlError = null;
+
+    protected function prepareForValidation(): void
+    {
+        parent::prepareForValidation();
+
+        $mapUrl = $this->input('map_embed_url');
+
+        if (! is_string($mapUrl) || $mapUrl === '') {
+            return;
+        }
+
+        try {
+            $this->merge(['map_embed_url' => GoogleMapsEmbed::normalize($mapUrl)]);
+        } catch (InvalidArgumentException $exception) {
+            $this->mapUrlError = $exception->getMessage();
+        }
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        if ($this->mapUrlError === null) {
+            return;
+        }
+
+        $validator->after(function (Validator $validator): void {
+            $validator->errors()->add('map_embed_url', $this->mapUrlError);
+        });
+    }
+
     public function rules(): array
     {
         $contact = ContactSection::query()->first();
         $iconRules = fn (string $column): array => [
             ...$this->imageRules(blank($contact?->{$column}), 2048),
-            'dimensions:min_width=48,min_height=48,max_width=1600,max_height=1600',
+            ImageAspect::ratio(1, 1, 'The contact image must be square (1:1). Any pixel dimensions are accepted.'),
         ];
 
         return [
@@ -38,7 +72,7 @@ class ContactSectionRequest extends AdminFormRequest
             'phone_primary' => 'primary phone',
             'phone_secondary' => 'secondary phone',
             'business_hours' => 'business hours',
-            'map_embed_url' => 'Google Maps embed URL',
+            'map_embed_url' => 'Google Maps link',
             'address_icon' => 'address image',
             'phone_icon' => 'phone image',
             'email_icon' => 'email image',

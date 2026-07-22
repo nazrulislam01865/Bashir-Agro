@@ -100,4 +100,27 @@ class AdminAuthenticationTest extends TestCase
             'is_admin' => true,
         ]);
     }
+    public function test_authenticated_admin_posting_the_login_form_is_redirected_to_dashboard(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)
+            ->post('/admin/login', [
+                'login' => 'ignored',
+                'password' => 'ignored',
+            ])
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHas('status', 'You are already signed in.');
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_login_page_is_not_browser_cached(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, private')
+            ->assertHeader('Pragma', 'no-cache');
+    }
+
 }
