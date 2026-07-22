@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="150" viewBox="0 0 520 150" role="img" aria-labelledby="title desc">
+<title id="title">Bashir Agro</title><desc id="desc">Bashir Agro leaf logo and wordmark</desc>
+<rect width="520" height="150" rx="22" fill="#174f37"/>
+<circle cx="76" cy="75" r="50" fill="#f7f5ef" opacity=".98"/>
+<path d="M78 112c-2-31 6-58 33-79-1 32-10 59-33 79Z" fill="#67b74d"/>
+<path d="M74 109C64 82 47 67 28 58c2 29 18 49 46 51Z" fill="#a7d96b"/>
+<path d="M76 111c0-31 8-52 28-72M73 108C61 83 48 70 31 61" fill="none" stroke="#174f37" stroke-width="5" stroke-linecap="round"/>
+<text x="145" y="78" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="49" font-weight="700" letter-spacing="1">Bashir Agro</text>
+<text x="148" y="108" fill="#cce5d4" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="600" letter-spacing="4">FRESH FOOD • LOCAL ROOTS</text>
+</svg>

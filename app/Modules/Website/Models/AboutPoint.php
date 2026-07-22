@@ -1,0 +1,11 @@
+<?php
+
+namespace App\Modules\Website\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class AboutPoint extends Model
+{
+    protected $fillable = ['text', 'sort_order', 'is_active'];
+    protected function casts(): array { return ['is_active' => 'boolean']; }
+}
